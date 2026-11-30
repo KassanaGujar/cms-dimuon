@@ -1,0 +1,11 @@
+uproot>=5.3
+awkward>=2.6
+aiohttp>=3.9        # lets uproot stream files over HTTPS
+requests>=2.31      # used for the optional local download
+numpy>=1.26
+scipy>=1.11
+matplotlib>=3.8
+pytest>=8           # only for the tests in tests/
+
+# Optional, for --source xrootd (installs on Linux/macOS; not on Windows):
+#   pip install xrootd fsspec-xrootd
