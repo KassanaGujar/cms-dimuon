@@ -191,7 +191,7 @@ def fit_z(counts, edges, low=84.0, high=98.0, fix_width=False, name="Z"):
 
 
 def fit_jpsi(counts, edges, low=2.8, high=3.4):
-    """J/psi: (Crystal Ball + wide Gaussian) signal + linear background.
+    """J/psi: (Crystal Ball + wide Gaussian) signal + quadratic background.
 
     The J/psi natural width (93 keV) is far below the detector resolution
     (~20-50 MeV), so the peak shape is pure detector response:
@@ -208,77 +208,91 @@ def fit_jpsi(counts, edges, low=2.8, high=3.4):
     x, y, w = fit_window(counts, edges, low, high)
     x0 = 3.1
 
-    def background(x, c0, c1):
-        return c0 + c1 * (x - x0)
+    def background(x, c0, c1, c2):
+        t = x - x0
+        return c0 + c1 * t + c2 * t**2
 
     def signal_pdf(x, mean, sigma, sigma_wide, frac_core, alpha, n):
         return (frac_core * crystal_ball(x, mean, sigma, alpha, n)
                 + (1 - frac_core) * gaussian(x, mean, sigma_wide))
 
-    def model(x, n_sig, mean, sigma, sigma_wide, frac_core, alpha, n, c0, c1):
+    def model(x, n_sig, mean, sigma, sigma_wide, frac_core, alpha, n, c0, c1, c2):
         return w * (n_sig * signal_pdf(x, mean, sigma, sigma_wide, frac_core, alpha, n)
-                    + background(x, c0, c1))
+                    + background(x, c0, c1, c2))
 
     names = ["n_signal", "mass", "sigma", "sigma_wide", "frac_core", "alpha", "n",
-             "bkg_c0", "bkg_c1"]
+             "bkg_c0", "bkg_c1", "bkg_c2"]
     edge_level = 0.5 * (y[:5].mean() + y[-5:].mean()) / w
     p0 = [(y.sum() - edge_level * w * len(y)), 3.097, 0.025, 0.05, 0.6, 1.5, 3.0,
-          edge_level, 0.0]
-    bounds = ([0, 3.0, 0.005, 0.01, 0.05, 0.3, 1.05, -np.inf, -np.inf],
-              [np.inf, 3.2, 0.1, 0.3, 0.98, 10.0, 100.0, np.inf, np.inf])
+          edge_level, 0.0, 0.0]
+    bounds = ([0, 3.0, 0.005, 0.01, 0.05, 0.3, 1.05, -np.inf, -np.inf, -np.inf],
+              [np.inf, 3.2, 0.1, 0.3, 0.98, 10.0, 100.0, np.inf, np.inf, np.inf])
 
     result = binned_chi2_fit("J/psi", x, y, w, model, p0, bounds, names)
     p = dict(zip(names, result.values))
     result.components = {
         "signal": lambda x: w * p["n_signal"] * signal_pdf(
             x, p["mass"], p["sigma"], p["sigma_wide"], p["frac_core"], p["alpha"], p["n"]),
-        "background": lambda x: w * background(x, p["bkg_c0"], p["bkg_c1"]),
+        "background": lambda x: w * background(x, p["bkg_c0"], p["bkg_c1"], p["bkg_c2"]),
     }
     return result
 
 
 def fit_upsilon(counts, edges, low=8.5, high=11.5):
-    """Upsilon(1S, 2S, 3S): three Gaussians + quadratic background.
+    """Upsilon(1S, 2S, 3S): three double-Gaussian peaks + cubic background.
 
-    The three masses float independently. The resolutions are tied together:
-    the relative momentum resolution is about the same for all three states,
-    so the mass resolution scales with the mass, sigma_i = sigma_1S * m_i / m_1S.
-    This keeps the small 3S peak from having a free width of its own.
+    The three masses float independently. Their shapes are tied together:
+      * Resolution scales with mass: the relative momentum resolution is about
+        the same for all three states, so sigma_i = sigma_1S * m_i / m_1S.
+      * Each peak is the sum of a narrow Gaussian (fraction `frac_core`, mostly
+        barrel muons) and a wider one (`wide_ratio` times wider, mostly endcap
+        muons), the same two-population idea as the J/psi fit. With the full
+        dataset a single Gaussian per peak leaves a clear pattern in the pulls.
+    `frac_core` and `wide_ratio` are shared by all three states, so the small
+    3S peak gets no shape freedom of its own.
     """
     x, y, w = fit_window(counts, edges, low, high)
     x0 = 10.0
 
-    def background(x, c0, c1, c2):
+    def background(x, c0, c1, c2, c3):
         t = x - x0
-        return c0 + c1 * t + c2 * t**2
+        return c0 + c1 * t + c2 * t**2 + c3 * t**3
 
-    def model(x, n1, n2, n3, m1, m2, m3, sigma1, c0, c1, c2):
+    def peak_pdf(x, mass, sigma, wide_ratio, frac_core):
+        return (frac_core * gaussian(x, mass, sigma)
+                + (1 - frac_core) * gaussian(x, mass, wide_ratio * sigma))
+
+    def model(x, n1, n2, n3, m1, m2, m3, sigma1, wide_ratio, frac_core, c0, c1, c2, c3):
         signal = sum(
-            n * gaussian(x, m, sigma1 * m / m1)
+            n * peak_pdf(x, m, sigma1 * m / m1, wide_ratio, frac_core)
             for n, m in ((n1, m1), (n2, m2), (n3, m3))
         )
-        return w * (signal + background(x, c0, c1, c2))
+        return w * (signal + background(x, c0, c1, c2, c3))
 
     names = ["n_1S", "n_2S", "n_3S", "mass_1S", "mass_2S", "mass_3S",
-             "sigma_1S", "bkg_c0", "bkg_c1", "bkg_c2"]
+             "sigma_1S", "wide_ratio", "frac_core",
+             "bkg_c0", "bkg_c1", "bkg_c2", "bkg_c3"]
     edge_level = 0.5 * (y[:5].mean() + y[-5:].mean()) / w
     n_total = max(y.sum() - edge_level * w * len(y), 10.0)
     p0 = [0.6 * n_total, 0.25 * n_total, 0.15 * n_total,
-          9.46, 10.02, 10.36, 0.08, edge_level, 0.0, 0.0]
-    bounds = ([0, 0, 0, 9.3, 9.9, 10.25, 0.02, -np.inf, -np.inf, -np.inf],
-              [np.inf, np.inf, np.inf, 9.6, 10.15, 10.5, 0.3, np.inf, np.inf, np.inf])
+          9.46, 10.02, 10.36, 0.07, 2.0, 0.6, edge_level, 0.0, 0.0, 0.0]
+    bounds = ([0, 0, 0, 9.3, 9.9, 10.25, 0.02, 1.0, 0.05, -np.inf, -np.inf, -np.inf, -np.inf],
+              [np.inf, np.inf, np.inf, 9.6, 10.15, 10.5, 0.3, 5.0, 0.98,
+               np.inf, np.inf, np.inf, np.inf])
 
     result = binned_chi2_fit("Upsilon", x, y, w, model, p0, bounds, names)
     p = dict(zip(names, result.values))
 
     def peak(n, m):
-        return lambda x: w * p[n] * gaussian(x, p[m], p["sigma_1S"] * p[m] / p["mass_1S"])
+        sigma = p["sigma_1S"] * p[m] / p["mass_1S"]
+        return lambda x: w * p[n] * peak_pdf(x, p[m], sigma, p["wide_ratio"], p["frac_core"])
 
     result.components = {
         "1S": peak("n_1S", "mass_1S"),
         "2S": peak("n_2S", "mass_2S"),
         "3S": peak("n_3S", "mass_3S"),
-        "background": lambda x: w * background(x, p["bkg_c0"], p["bkg_c1"], p["bkg_c2"]),
+        "background": lambda x: w * background(x, p["bkg_c0"], p["bkg_c1"],
+                                               p["bkg_c2"], p["bkg_c3"]),
     }
     return result
 

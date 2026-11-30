@@ -189,6 +189,7 @@ in `src/fit.py`.)
 | Z, J/ψ, Υ | `sigma` | Gaussian detector resolution |
 | J/ψ | `alpha`, `n` | where the Crystal Ball radiative tail starts (in σ) and how slowly it falls |
 | J/ψ | `sigma_wide`, `frac_core` | width and share of the second, wider component (worse-measured, mostly endcap, muons) |
+| Υ | `wide_ratio`, `frac_core` | each Υ peak is a narrow + a wider Gaussian: width ratio and narrow share, shared by all three states |
 | Z | `bkg_norm`, `bkg_slope` | exponential background b₀ e^(−k(m − 90)): mostly Drell–Yan γ* → μμ, falling with mass |
 | J/ψ, Υ | `bkg_c0`, `bkg_c1`, (`bkg_c2`) | polynomial background: random μ⁺μ⁻ pairs (e.g. from b-hadron decays) and Drell–Yan |
 

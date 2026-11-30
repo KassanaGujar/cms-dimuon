@@ -83,8 +83,12 @@ def run_fits(counts):
     """Fit each peak; a fit that fails is reported and skipped, not fatal."""
     jobs = {
         "z": lambda: fit.fit_z(counts["z"], BINNINGS["z"]),
+        # Same model in other windows, to see how much the mass depends on the
+        # window choice (see the docstring of fit.fit_z).
         "z_wide": lambda: fit.fit_z(counts["z"], BINNINGS["z"], low=70.0, high=110.0,
                                     name="Z (70-110 GeV)"),
+        "z_narrow": lambda: fit.fit_z(counts["z"], BINNINGS["z"], low=86.0, high=96.0,
+                                      name="Z (86-96 GeV)"),
         "jpsi": lambda: fit.fit_jpsi(counts["jpsi"], BINNINGS["jpsi"]),
         "upsilon": lambda: fit.fit_upsilon(counts["upsilon"], BINNINGS["upsilon"]),
         "z_barrel": lambda: fit.fit_z(counts["z_barrel"], BINNINGS["z_barrel"],
@@ -133,11 +137,11 @@ def make_plots(counts, results, out, n_read):
                                      f"$\\sigma$ = {r.param('sigma')[0]:.2f} $\\pm$ {r.param('sigma')[1]:.2f} GeV"])
     if "jpsi" in results:
         r = results["jpsi"]
-        plot.plot_fit(r, out / "fit_jpsi.png", r"J/$\psi \to \mu^+\mu^-$: Crystal Ball + linear",
+        plot.plot_fit(r, out / "fit_jpsi.png", r"J/$\psi \to \mu^+\mu^-$: (Crystal Ball + Gaussian) + quadratic",
                       summary_lines=[f"$m$ = {mev(r, 'mass')}", f"$\\sigma$ = {mev(r, 'sigma')}"])
     if "upsilon" in results:
         r = results["upsilon"]
-        plot.plot_fit(r, out / "fit_upsilon.png", r"$\Upsilon$(1S,2S,3S): 3 Gaussians + quadratic",
+        plot.plot_fit(r, out / "fit_upsilon.png", r"$\Upsilon$(1S,2S,3S): 3 double Gaussians + cubic",
                       summary_lines=[f"$m_{{{s}}}$ = {mev(r, 'mass_' + s)}" for s in ("1S", "2S", "3S")]
                       + [f"$\\sigma_{{1S}}$ = {mev(r, 'sigma_1S')}"])
     regions = {label: results[key] for key, label in
@@ -168,9 +172,11 @@ def print_summary(results, table):
         print(f"  {row['particle']:<12} {row['fitted_mass']:>12.5f} +- {row['fitted_error']:.5f}"
               f" {row['pdg_mass']:>11.5f} {1000 * row['difference']:>11.2f}"
               f" {row['relative_difference_percent']:>9.3f} {row['pull_sigma']:>7.1f}")
-    if "z" in results and "z_wide" in results:
-        shift = results["z_wide"].param("mass")[0] - results["z"].param("mass")[0]
-        print(f"\n  Z mass shift, 70-110 vs 84-98 GeV window: {1000 * shift:+.0f} MeV")
+    print()
+    for key in ("z_wide", "z_narrow"):
+        if "z" in results and key in results:
+            shift = results[key].param("mass")[0] - results["z"].param("mass")[0]
+            print(f"  Z mass shift, {results[key].name} vs 84-98 GeV window: {1000 * shift:+.0f} MeV")
     for key in ("z", "z_barrel", "z_endcap"):
         if key in results:
             s, e = results[key].param("sigma")
