@@ -5,3 +5,4 @@ __pycache__/
 data/
 *.root
 *.root.part
+results_test/
