@@ -16,13 +16,13 @@ and the muon momentum thresholds, which remove low-momentum pairs.
 
 ## Results (full dataset)
 
-| Particle | Fitted mass [GeV] | PDG 2024 [GeV] | Difference | Difference [%] |
+| Particle | Fitted mass [GeV] | PDG 2026 [GeV] | Difference | Difference [%] |
 |---|---|---|---|---|
 | J/ψ | 3.09357 ± 0.00003 | 3.096900 | −3.3 MeV | −0.11 |
 | Υ(1S) | 9.44726 ± 0.00030 | 9.46040 | −13.1 MeV | −0.14 |
 | Υ(2S) | 10.01035 ± 0.00060 | 10.02340 | −13.1 MeV | −0.13 |
 | Υ(3S) | 10.34198 ± 0.00080 | 10.35510 | −13.1 MeV | −0.13 |
-| Z | 90.817 ± 0.002 (stat) ± ~0.11 (window) | 91.1880 | −371 MeV | −0.41 |
+| Z | 90.817 ± 0.002 (stat) ± ~0.11 (window) | 91.1879 | −371 MeV | −0.41 |
 
 Uncertainties are statistical only, except the Z window variation
 (−108 MeV for a 70–110 GeV window, +39 MeV for 86–96 GeV).
@@ -103,5 +103,5 @@ from 2012 in NanoAOD format reduced on muons.* CERN Open Data Portal.
 [doi:10.7483/OPENDATA.CMS.LVG5.QT81](https://doi.org/10.7483/OPENDATA.CMS.LVG5.QT81)
 (record 12341).
 
-Reference masses: Particle Data Group, S. Navas et al., *Review of Particle
-Physics*, Phys. Rev. D 110, 030001 (2024).
+Reference masses: Particle Data Group, *Review of Particle Physics*, 2026 edition,
+[pdglive.lbl.gov](https://pdglive.lbl.gov) (checked 29 Nov 2026).

@@ -313,11 +313,11 @@
       "particle": "Z",
       "fitted_mass": 90.81696105135934,
       "fitted_error": 0.001879435125109696,
-      "pdg_mass": 91.188,
+      "pdg_mass": 91.1879,
       "pdg_error": 0.002,
-      "difference": -0.3710389486406598,
-      "relative_difference_percent": -0.40689449120570664,
-      "pull_sigma": -135.1936759790876
+      "difference": -0.37093894864065646,
+      "relative_difference_percent": -0.40678527374866236,
+      "pull_sigma": -135.1572394603666
     }
   ]
 }

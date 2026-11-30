@@ -20,17 +20,17 @@ from scipy.optimize import curve_fit
 from scipy.special import erf, voigt_profile
 
 # Reference masses and widths in GeV, from the Particle Data Group,
-# Review of Particle Physics (2024), pdg.lbl.gov.
+# Review of Particle Physics, 2026 edition (pdglive.lbl.gov, checked 2026-11-29).
 PDG = {
     "eta":         {"label": r"$\eta$",            "mass": 0.547862, "error": 0.000017},
     "rho/omega":   {"label": r"$\rho,\omega$",     "mass": 0.78266,  "error": 0.00013},
-    "phi":         {"label": r"$\phi$",            "mass": 1.019461, "error": 0.000016},
+    "phi":         {"label": r"$\phi$",            "mass": 1.019460, "error": 0.000016},
     "J/psi":       {"label": r"J/$\psi$",          "mass": 3.096900, "error": 0.000006},
-    "psi(2S)":     {"label": r"$\psi$(2S)",        "mass": 3.686097, "error": 0.000011},
+    "psi(2S)":     {"label": r"$\psi$(2S)",        "mass": 3.686097, "error": 0.000010},
     "Upsilon(1S)": {"label": r"$\Upsilon$(1S)",    "mass": 9.46040,  "error": 0.00010},
     "Upsilon(2S)": {"label": r"$\Upsilon$(2S)",    "mass": 10.02340, "error": 0.00050},
     "Upsilon(3S)": {"label": r"$\Upsilon$(3S)",    "mass": 10.35510, "error": 0.00050},
-    "Z":           {"label": "Z",                  "mass": 91.1880,  "error": 0.0020},
+    "Z":           {"label": "Z",                  "mass": 91.1879,  "error": 0.0020},
 }
 PDG_Z_WIDTH = 2.4955  # GeV, +- 0.0023
 
