@@ -219,3 +219,38 @@ even small systematic effects show up as many-σ pulls. To think through:
    peak towards lower masses, and the Z interferes with γ* → μμ.
    **▢ Fill in:** sketch BW(m) × (a falling function of m). Which way does
    the maximum move?
+
+---
+
+# Momentum calibration: steps to rederive by hand
+
+**A. How a momentum error moves the mass.** Neglecting the muon mass,
+m² = 2 pT₁ pT₂ (cosh Δη − cos Δφ). Take the logarithm and differentiate at fixed
+angles to get dm/m = ½ (dpT₁/pT₁ + dpT₂/pT₂). *Check:* a 0.1% scale error on both
+muons moves the Z by 91 MeV.
+
+**B. pT without measuring pT.** Solve the same formula for √(pT₁pT₂) with m set
+to the J/ψ mass. Only angles are left on the right-hand side.
+
+**C. Why binning in measured pT is biased.** Let the true spectrum in ln pT fall
+as e^(−n ln pT) and smear ln pT by a Gaussian of width σ. Show that, at fixed
+*measured* pT, the average error is +nσ². With n = 4 and σ = 1% that is 0.04%,
+half of the barrel offset being measured.
+
+**D. Charge-even and charge-odd errors.** The tracker measures curvature,
+κ = q/pT. A wrong magnetic field multiplies κ, so both charges get the same
+relative error, independent of pT. A displaced detector layer *adds* a constant M to κ, so
+dpT/pT = −q M pT: opposite for the two charges and growing with pT. *Check:* with
+M = 7×10⁻⁵ /GeV, the effect is 0.3% at 45 GeV but 0.1% at 15 GeV, which is why the
+Z shows it and the J/ψ hardly does.
+
+**E. Why the back-to-back partner matters.** For a sin φ misalignment, put μ⁺ at φ
+and μ⁻ at φ + π. The charge flips and so does the sine, so both errors have the
+same sign and add.
+
+**F. The invisible mode.** Put M = constant into dm/m from step A. The two muons
+contribute −½M pT₊ and +½M pT₋, which cancel on average. The Z mass cannot see it.
+
+**G. Radiation.** The chance of losing less than a fraction u of m² to photons is
+roughly u^β with β = (2α/π)(ln(m²/m_μ²) − 1). Work out β for the J/ψ (0.027) and the
+Z (0.058): radiation matters about twice as much at the Z.
